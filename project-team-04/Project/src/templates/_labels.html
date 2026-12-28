@@ -1,0 +1,72 @@
+{# Shared label snippets. Import with: {% import "_labels.html" as label_ui %} #}
+
+{# Row of label chips shown on a note card. #}
+{% macro chips(labels) %}
+    {% if labels %}
+    <ul class="label-chips" aria-label="Labels">
+        {% for label in labels %}
+        <li class="label-chip">{{ label.name }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+{% endmacro %}
+
+{# Checkbox picker for choosing any number of labels on a note form. #}
+{% macro picker(labels, selected_ids=[]) %}
+    <fieldset class="label-picker">
+        <legend>Labels</legend>
+        {% if labels %}
+            {% for label in labels %}
+            <label class="label-option">
+                <input type="checkbox" name="label_ids" value="{{ label.id }}"
+                       {% if label.id in selected_ids %}checked{% endif %}>
+                <span>{{ label.name }}</span>
+            </label>
+            {% endfor %}
+        {% else %}
+            <p class="helper-text">No labels yet. <a href="{{ url_for('labels') }}">Make one</a>.</p>
+        {% endif %}
+    </fieldset>
+{% endmacro %}
+
+{# Dropdown that filters a notes list by one label. Submits ?label=<id> to the current page.
+   Keeps other list query values ("search", "Show more" "limit") so the filter works alongside them. #}
+{% macro filter(labels, active_label=None) %}
+    {% if labels %}
+    <form method="GET" action="{{ request.path }}" class="label-filter" role="search" aria-label="Filter notes by label">
+        <label for="label-filter-select" class="visually-hidden">Filter by label</label>
+        <select id="label-filter-select" name="label">
+            <option value="">All labels</option>
+            {% for label in labels %}
+            <option value="{{ label.id }}" {% if active_label and active_label.id == label.id %}selected{% endif %}>{{ label.name }}</option>
+            {% endfor %}
+        </select>
+        {% for key in ["search", "limit"] %}
+            {% if request.args.get(key) %}
+            <input type="hidden" name="{{ key }}" value="{{ request.args.get(key) }}">
+            {% endif %}
+        {% endfor %}
+        <button type="submit" class="button button-dark">Filter</button>
+        {% if active_label %}
+        <a href="{{ request.path }}" class="button button-cancel">Clear</a>
+        {% endif %}
+    </form>
+    {% endif %}
+{% endmacro %}
+
+{# Empty-state message for a list, worded for the active label filter and search. #}
+{% macro empty_state(active_label=None, search_query="") %}
+    <div class="empty-state">
+        <svg class="empty-star" aria-hidden="true"><use href="#star5"/></svg>
+        {% if active_label and search_query %}
+        <h3>No memories match "{{ search_query }}" yet.</h3>
+        <p>Matching notes tagged "{{ active_label.name }}" will show up here.</p>
+        {% elif active_label %}
+        <h3>No memories with this label yet.</h3>
+        <p>Notes tagged "{{ active_label.name }}" will show up here.</p>
+        {% else %}
+        <h3>Nothing here yet</h3>
+        <p>Your gratitude notes will show up here.</p>
+        {% endif %}
+    </div>
+{% endmacro %}

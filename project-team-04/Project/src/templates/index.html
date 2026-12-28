@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% import "_labels.html" as label_ui %}
+{% import "_note_meta.html" as note_meta %}
+
+{% block title %}Honey Jar · Your gratitude journal{% endblock %}
+
+{% block content %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-list" role="status">
+        {% for category, message in messages %}
+        <p class="flash-message flash-{{ category }}">{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <section class="intro" aria-labelledby="page-heading">
+        <div class="sparkles" aria-hidden="true">
+            <svg class="sparkle" style="--x:80%; --y:3%;  --s:34px; --r:-10deg; color:var(--pink)"><use href="#star5"/></svg>
+            <svg class="sparkle" style="--x:91%; --y:14%; --s:18px; --r:12deg;  color:var(--gold)"><use href="#star5"/></svg>
+            <svg class="sparkle" style="--x:70%; --y:74%; --s:26px; --r:12deg;  color:var(--purple)"><use href="#star5"/></svg>
+            <svg class="sparkle" style="--x:88%; --y:70%; --s:14px; --r:-8deg;  color:var(--orange)"><use href="#star5"/></svg>
+        </div>
+
+        <h1 id="page-heading">Gratitude sweetens even the <span class="highlight">smallest moments.</span></h1>
+        <p class="intro-copy">Write one down before the day gets away.</p>
+        <p class="eyebrow streak-message" role="status">{% if streak %}{{ streak }}-day streak!{% else %}Start a new streak today!{% endif %}</p>
+    </section>
+
+    {# Daily-note highlight; show an explanation when no earlier note is available. #}
+    <section class="featured" aria-labelledby="featured-heading">
+        <svg class="featured-star" style="--s:30px; --x:22px; --y:16px; --r:-10deg; color:var(--pink)"  aria-hidden="true"><use href="#star5"/></svg>
+        <svg class="featured-star" style="--s:18px; --x:62px; --b:16px; --r:10deg;  color:var(--paper)" aria-hidden="true"><use href="#star5"/></svg>
+
+        <p class="eyebrow" id="featured-heading">A note from your jar</p>
+        {% if featured_note %}
+            <p class="featured-text">{{ featured_note.content }}</p>
+            {{ label_ui.chips(featured_note.labels) }}
+            <time class="featured-meta" datetime="{{ featured_note.created_at|utc_iso }}">{{ featured_note.created_at|waterloo_time }}</time> {{ note_meta.edited(featured_note) }}
+        {% else %}
+            <p class="featured-text">Your jar is still filling up. Come back tomorrow!</p>
+        {% endif %}
+    </section>
+
+    <section>
+
+        {% include "_jar.html" %} 
+
+    </section>
+
+    <section class="notes-section" aria-labelledby="notes-heading">
+        <div class="section-heading-row notes-heading-row">
+            <h2 id="notes-heading">
+                Your notes
+                <span class="heading-flair" aria-hidden="true">
+                    <svg width="20" height="20" style="color:var(--gold)"><use href="#star5"/></svg>
+                </span>
+            </h2>
+        </div>
+
+        {{ label_ui.filter(labels, active_label) }}
+
+        {% if notes %}
+        <div class="notes-list">
+            {% for note in notes %}
+            <article class="note-card">
+                <svg class="note-card-star" aria-hidden="true"><use href="#star5"/></svg>
+                <p class="note-content">{{ note.content }}</p>
+                {{ label_ui.chips(note.labels) }}
+                <time class="note-timestamp" datetime="{{ note.created_at|utc_iso }}">{{ note.created_at|waterloo_time }}</time> {{ note_meta.edited(note) }}
+
+            <div class="form-bottom">
+                <a href="{{ url_for('edit_note', note_id=note.id) }}" class="button button-dark">Edit</a>
+                <form action="{{ url_for('delete_note', note_id=note.id) }}" method="POST"
+                      onsubmit="return confirm('Delete this note? This cannot be undone.');">
+                    <button type="submit" class="button button-dark">Delete</button>
+                </form>
+            </div>
+
+            </article>
+            {% endfor %}
+        </div>
+        {% if show_more %}
+        <div class="show-more-row">
+            <a class="button button-dark" href="{{ next_url }}">Show more</a>
+        </div>
+        {% endif %}
+        {% else %}
+        {{ label_ui.empty_state(active_label, search_query) }}
+        {% endif %}
+    </section>
+{% endblock %}

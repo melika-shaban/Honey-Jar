@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#fff9ec">
+    <title>{% block title %}Honey Jar{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Shared shape: a puffy folded-paper star. Use <svg><use href="#star5"/></svg>; colour comes from the CSS "color" property. -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <symbol id="star5" viewBox="0 0 24 24">
+                <path fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"
+                      d="M12 3.2 L15.29 8.47 L21.32 9.97 L17.33 14.73 L17.76 20.93 L12 18.6 L6.24 20.93 L6.67 14.73 L2.68 9.97 L8.71 8.47 Z"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <!-- A few stars in the side margins (decorative, wide screens only) -->
+    <div class="backdrop" aria-hidden="true">
+        <svg style="--x:2.5%; --y:10%; --s:36px; --r:-10deg; color:var(--pink)"><use href="#star5"/></svg>
+        <svg style="--x:5%;   --y:44%; --s:18px; --r:12deg;  color:var(--gold)"><use href="#star5"/></svg>
+        <svg style="--x:2%;   --y:78%; --s:28px; --r:8deg;   color:var(--purple)"><use href="#star5"/></svg>
+        <svg style="--x:94%;  --y:22%; --s:26px; --r:-12deg; color:var(--orange)"><use href="#star5"/></svg>
+        <svg style="--x:96%;  --y:58%; --s:16px; --r:14deg;  color:var(--olive)"><use href="#star5"/></svg>
+        <svg style="--x:93%;  --y:88%; --s:36px; --r:-6deg;  color:var(--coral)"><use href="#star5"/></svg>
+    </div>
+
+    <!-- Honeybee with a dashed trail (static, decorative) -->
+    <svg class="bee" viewBox="0 0 240 100" aria-hidden="true" focusable="false">
+        <defs>
+            <clipPath id="bee-body">
+                <ellipse cx="68" cy="54" rx="34" ry="22"/>
+            </clipPath>
+        </defs>
+        <path d="M116 57 C 104 57 98 40 82 44 C 66 48 70 70 52 67 C 38 65 30 54 14 58"
+              fill="none" stroke="#f06707" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 8"/>
+        <g transform="translate(240 0) scale(-1 1)">
+            <g fill="#fffefa" stroke="#bbb256" stroke-width="2">
+                <ellipse cx="58" cy="28" rx="13" ry="20" transform="rotate(-20 58 28)"/>
+                <ellipse cx="80" cy="26" rx="11" ry="18" transform="rotate(16 80 26)"/>
+            </g>
+            <ellipse cx="68" cy="54" rx="34" ry="22" fill="#f9af08"/>
+            <g clip-path="url(#bee-body)" fill="#4a3826">
+                <rect x="48" y="28" width="9" height="52"/>
+                <rect x="66" y="28" width="9" height="52"/>
+                <rect x="84" y="28" width="9" height="52"/>
+            </g>
+            <polygon points="100,49 100,59 113,54" fill="#4a3826"/>
+            <circle cx="31" cy="56" r="13" fill="#4a3826"/>
+            <circle cx="27" cy="53" r="3.4" fill="#fffefa"/>
+            <path d="M27 44 Q22 32 13 29" fill="none" stroke="#4a3826" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M35 44 Q36 32 30 25" fill="none" stroke="#4a3826" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="13" cy="29" r="2.6" fill="#4a3826"/>
+            <circle cx="30" cy="25" r="2.6" fill="#4a3826"/>
+        </g>
+    </svg>
+
+    <div class="page-shell">
+        <!-- Shared page header -->
+        <header class="site-header">
+
+            <a class="brand" href="/" aria-label="Honey Jar home">
+                <svg class="brand-star" aria-hidden="true"><use href="#star5"/></svg>
+                <span>honey jar</span>
+            </a>
+
+            {% if session.get('user_id') %}
+            <nav class="site-nav" aria-label="Primary navigation">
+                <a href="{{ url_for('display_notes') }}" class="{% if request.endpoint in ['display_notes', 'open_jar'] %}active{% endif %}">Home</a>
+                <a href="{{ url_for('render_notes') }}" class="{% if request.endpoint in ['render_notes'] %}active{% endif %}">Notes</a>
+                <a href="{{ url_for('labels') }}" class="{% if request.endpoint in ['labels'] %}active{% endif %}">Labels</a>
+            </nav>
+            <form class="logout-form" action="{{ url_for('logout') }}" method="post">
+                <button type="submit" class="button button-dark">Log out</button>
+            </form>
+            {% endif %}
+
+            <span class="header-stars" aria-hidden="true">
+                <svg width="14" height="14" style="color:var(--orange)"><use href="#star5"/></svg>
+                <svg width="24" height="24" style="color:var(--pink)"><use href="#star5"/></svg>
+            </span>
+
+        </header>
+
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

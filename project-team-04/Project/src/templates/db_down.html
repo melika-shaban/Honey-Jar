@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Honey Jar · Try again soon{% endblock %}
+
+{% block content %}
+    <section class="notes-section">
+        <div class="empty-state" role="alert">
+            <svg class="empty-star" aria-hidden="true"><use href="#star5"/></svg>
+            <h3>We can't reach your jar right now.</h3>
+            <p>Please try again in a moment.</p>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Honey Jar · Log in{% endblock %}
+
+{% block content %}
+    <section class="auth" aria-labelledby="login-heading">
+        <div class="auth-card">
+            <h1 id="login-heading">Log in</h1>
+
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="flash-list" role="alert">
+                {% for message in messages %}
+                <p class="flash-message flash-error">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <form class="auth-form" method="post" action="{{ url_for('login') }}">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" autocomplete="username" autofocus required>
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+                <button type="submit" class="button button-dark">Log in</button>
+            </form>
+
+            <p class="auth-switch">New here? <a href="{{ url_for('signup') }}">Create an account</a></p>
+        </div>
+    </section>
+{% endblock %}

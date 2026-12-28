@@ -1,0 +1,60 @@
+{% set jar_goal = 30 %}
+{% set note_count = total_note_count if total_note_count is defined else notes|length %}
+{% set capped_count = note_count if note_count < jar_goal else jar_goal %}
+{% set fill_pct = ((capped_count / jar_goal) * 100)|round(1) %}
+
+<section id="jar" class="jar-section">
+    <div class="jar-progress-card">
+        <div class="honey-jar" role="img" aria-label="Honey jar {{ fill_pct|int }}% full with {{ capped_count }} of {{ jar_goal }} notes">
+            <div class="jar-lid"></div>
+            <div class="jar-neck"></div>
+            <div class="jar-body">
+                <div class="jar-honey" style="--fill: {{ fill_pct }}%;">
+                    <div class="jar-honey-wave"></div>
+                    <span class="jar-bubble jar-bubble-1" aria-hidden="true"></span>
+                    <span class="jar-bubble jar-bubble-2" aria-hidden="true"></span>
+                    <span class="jar-bubble jar-bubble-3" aria-hidden="true"></span>
+                </div>
+                <div class="jar-shine" aria-hidden="true"></div>
+            </div>
+        </div>
+
+        <div class="jar-progress-info">
+            <p class="eyebrow">Your Honey Jar</p>
+            <h2 class="jar-progress-title">
+                {% if note_count >= jar_goal %}
+                    Brimming with sweetness!
+                {% elif note_count == 0 %}
+                    Ready for your first drop
+                {% else %}
+                    {{ capped_count }} / {{ jar_goal }} notes collected
+                {% endif %}
+            </h2>
+            <p class="jar-progress-copy">
+                {% if note_count >= jar_goal %}
+                    You've filled all {{ jar_goal }} spots in your jar ({{ note_count }} notes total).
+                {% else %}
+                    {{ jar_goal - capped_count }} more note{{ '' if (jar_goal - capped_count) == 1 else 's' }} until your jar is completely full.
+                {% endif %}
+            </p>
+
+            <form action="/open-jar" method="get" class="jar-form">
+                <button type="submit" class="button button-gold">
+                    <svg width="15" height="15" aria-hidden="true"><use href="#star5"/></svg>
+                    <span>Open the jar</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if jar_note %}
+        <div class="jar-note honey-oozing">
+            <p class="eyebrow">Most Recent Note</p>
+            <p class="jar-note-text">{{ jar_note.content }}</p>
+            {{ label_ui.chips(jar_note.labels) }}
+            <time class="jar-note-meta" datetime="{{ jar_note.created_at|utc_iso }}">{{ jar_note.created_at|waterloo_time }}</time> {{ note_meta.edited(jar_note) }}
+        </div>
+    {% elif jar_empty %}
+        <p class="jar-message">Your jar is still filling up. Come back tomorrow!</p>
+    {% endif %}
+</section>

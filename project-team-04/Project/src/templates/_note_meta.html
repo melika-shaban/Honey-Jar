@@ -1,0 +1,8 @@
+{# Shared note date snippets. Import with: {% import "_note_meta.html" as note_meta %} #}
+
+{# Small "Edited" label shown beside the original date. Shows nothing if the note was never edited. #}
+{% macro edited(note) %}
+    {%- if note.edited_at -%}
+    <span class="edited-label">Edited {{ note.edited_at|waterloo_time }}</span>
+    {%- endif -%}
+{% endmacro %}

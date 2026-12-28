@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Honey Jar · Labels{% endblock %}
+
+{% block content %}
+    <section class="intro" aria-labelledby="page-heading">
+        <h1 id="page-heading">Group your memories your <span class="highlight">own way.</span></h1>
+        <p class="intro-copy">Make labels like "joy", "calm" or "family" and add them to your notes.</p>
+    </section>
+
+    <section class="write-card" aria-labelledby="labels-heading">
+        <p class="eyebrow">Your labels</p>
+        <h2 id="labels-heading">Make a new label</h2>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="jar-message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('labels') }}" class="label-form">
+            <label for="label-name" class="visually-hidden">Label name</label>
+            <input id="label-name" name="name" type="text" maxlength="50" placeholder="e.g. joy">
+            <button type="submit" class="button button-dark">Add label</button>
+        </form>
+
+        {% if labels %}
+        <ul class="label-list">
+            {% for label in labels %}
+            <li class="label-row">
+                <span class="label-chip">{{ label.name }}</span>
+                <form method="POST" action="{{ url_for('delete_label', label_id=label.id) }}"
+                      onsubmit="return confirm('Delete this label? Your notes will stay.');">
+                    <button type="submit" class="button button-cancel">Delete</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="helper-text">You don't have any labels yet.</p>
+        {% endif %}
+    </section>
+{% endblock %}
